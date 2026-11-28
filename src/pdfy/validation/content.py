@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import re
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -31,7 +30,8 @@ COMPONENT_TYPES = (
 )
 
 _SOURCE_SCHEMA_PATH = Path(__file__).resolve().parents[3] / "schemas" / "document.schema.json"
-_UNEXPECTED_PROPERTY = re.compile(r"\('([^']+)' was unexpected\)")
+_VISUAL_PROPERTIES = frozenset({"color", "font", "kind", "layout", "size", "style", "template", "tone"})
+_REMOVED_ROOT_PROPERTIES = frozenset({"recipient", "date"})
 
 
 def load_schema() -> dict[str, Any]:
@@ -61,8 +61,33 @@ def format_path(parts: list[Any] | tuple[Any, ...]) -> str:
     return path
 
 
-def _issue_from_error(error: ValidationError, prefix: tuple[Any, ...] = ()) -> ValidationIssue:
+def _unexpected_property_issues(error: ValidationError, parts: tuple[Any, ...]) -> list[ValidationIssue]:
+    """Report every unexpected key on its own path, whatever jsonschema's message says."""
+
+    allowed = error.schema.get("properties", {}) if isinstance(error.schema, dict) else {}
+    instance = error.instance if isinstance(error.instance, dict) else {}
+    fields = [key for key in instance if key not in allowed] or ["desconhecido"]
+    issues: list[ValidationIssue] = []
+    for field in fields:
+        hint = None
+        if field in _VISUAL_PROPERTIES:
+            hint = "A apresentação visual é controlada pelo pdfy."
+        elif not parts and field in _REMOVED_ROOT_PROPERTIES:
+            hint = "A capa usa apenas title e subtitle; remova este campo."
+        issues.append(
+            ValidationIssue(format_path(parts + (field,)), "unexpected_property", "campo não permitido.", hint)
+        )
+    return issues
+
+
+def _issues_from_error(error: ValidationError, prefix: tuple[Any, ...] = ()) -> list[ValidationIssue]:
     parts = prefix + tuple(error.absolute_path if not prefix else error.path)
+    if error.validator == "additionalProperties":
+        return _unexpected_property_issues(error, parts)
+    return [_issue_from_error(error, parts)]
+
+
+def _issue_from_error(error: ValidationError, parts: tuple[Any, ...]) -> ValidationIssue:
     path = format_path(parts)
     validator = error.validator
     value = error.instance
@@ -70,20 +95,6 @@ def _issue_from_error(error: ValidationError, prefix: tuple[Any, ...] = ()) -> V
     if validator == "required":
         missing = error.message.split("'")[1]
         return ValidationIssue(path, "required", f'campo obrigatório "{missing}" ausente.')
-    if validator == "additionalProperties":
-        match = _UNEXPECTED_PROPERTY.search(error.message)
-        field = match.group(1) if match else "desconhecido"
-        hint = None
-        if field in {"color", "font", "kind", "layout", "size", "style", "template", "tone"}:
-            hint = "A apresentação visual é controlada pelo pdfy."
-        elif path == "$" and field in {"recipient", "date"}:
-            hint = "A capa usa apenas title e subtitle; remova este campo."
-        return ValidationIssue(
-            f"{path}.{field}",
-            "unexpected_property",
-            "campo não permitido.",
-            hint,
-        )
     if validator == "const":
         return ValidationIssue(path, "const", f"valor esperado {error.validator_value!r}; recebido {value!r}.")
     if validator == "type":
@@ -128,7 +139,7 @@ def _component_issues(error: ValidationError, schema: dict[str, Any]) -> list[Va
         "$defs": schema["$defs"],
     }
     validator = Draft202012Validator(selected)
-    return [_issue_from_error(item, prefix) for item in validator.iter_errors(component)]
+    return [issue for item in validator.iter_errors(component) for issue in _issues_from_error(item, prefix)]
 
 
 def schema_issues(data: Any) -> list[ValidationIssue]:
@@ -145,7 +156,7 @@ def schema_issues(data: Any) -> list[ValidationIssue]:
         if error.validator == "oneOf" and is_component_dispatch:
             issues.extend(_component_issues(error, schema))
         else:
-            issues.append(_issue_from_error(error))
+            issues.extend(_issues_from_error(error))
     return issues
 
 
