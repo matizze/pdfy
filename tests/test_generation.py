@@ -20,8 +20,6 @@ def _document() -> dict:
         "schema": "1",
         "title": "Relatório de execução determinística",
         "subtitle": "Texto vetorial, acentos e composição automática.",
-        "recipient": "Equipe de qualidade",
-        "date": "2026-08-05",
         "sections": [
             {
                 "title": "Síntese operacional",
@@ -55,6 +53,7 @@ def test_generation_adds_cover_section_and_fixed_closing(tmp_path: Path) -> None
     assert reader.metadata.author == "Matizze"
     cover_text = " ".join((reader.pages[0].extract_text() or "").split())
     assert document.title in cover_text
+    assert "DOCUMENTO MATIZZE" not in cover_text
     closing_text = reader.pages[-1].extract_text() or ""
     assert "Tecnologia como meio, resultado como foco." in closing_text
     assert "DOCUMENTO CONFIDENCIAL" not in closing_text

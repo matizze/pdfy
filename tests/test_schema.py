@@ -74,17 +74,11 @@ def test_every_component_has_a_valid_minimal_shape(component_type: str, componen
 
 def test_complete_document_accepts_only_content_fields() -> None:
     data = minimal_document()
-    data.update(
-        {
-            "subtitle": "Subtítulo",
-            "recipient": "Destinatário",
-            "date": "2026-08-05",
-        }
-    )
+    data["subtitle"] = "Subtítulo"
     data["sections"][0]["subtitle"] = "Uma visão objetiva"
     document = parse_document(data)
-    assert document.date == "2026-08-05"
-    assert document.recipient == "Destinatário"
+    assert document.subtitle == "Subtítulo"
+    assert document.sections[0].subtitle == "Uma visão objetiva"
 
 
 def test_unknown_component_has_one_actionable_error() -> None:
@@ -108,12 +102,18 @@ def test_visual_property_is_rejected_with_explanation() -> None:
     assert "controlada pelo pdfy" in (issue.hint or "")
 
 
-def test_invalid_calendar_date_is_rejected() -> None:
+@pytest.mark.parametrize(("field", "value"), [("recipient", "Cliente"), ("date", "2026-08-05")])
+def test_removed_cover_fields_are_rejected_with_hint(field: str, value: str) -> None:
     data = minimal_document()
-    data["date"] = "2026-02-30"
+    data[field] = value
     with pytest.raises(PdfyValidationError) as caught:
         parse_document(data)
-    assert any(issue.code == "invalid_date" for issue in caught.value.issues)
+
+    assert len(caught.value.issues) == 1
+    issue = caught.value.issues[0]
+    assert issue.path == f"$.{field}"
+    assert issue.code == "unexpected_property"
+    assert "title e subtitle" in (issue.hint or "")
 
 
 def test_table_row_must_match_column_count() -> None:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 import re
-from datetime import date
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -77,6 +76,8 @@ def _issue_from_error(error: ValidationError, prefix: tuple[Any, ...] = ()) -> V
         hint = None
         if field in {"color", "font", "kind", "layout", "size", "style", "template", "tone"}:
             hint = "A apresentação visual é controlada pelo pdfy."
+        elif path == "$" and field in {"recipient", "date"}:
+            hint = "A capa usa apenas title e subtitle; remova este campo."
         return ValidationIssue(
             f"{path}.{field}",
             "unexpected_property",
@@ -87,8 +88,6 @@ def _issue_from_error(error: ValidationError, prefix: tuple[Any, ...] = ()) -> V
         return ValidationIssue(path, "const", f"valor esperado {error.validator_value!r}; recebido {value!r}.")
     if validator == "type":
         return ValidationIssue(path, "type", f"tipo inválido; esperado {error.validator_value}, recebido {type(value).__name__}.")
-    if validator == "pattern":
-        return ValidationIssue(path, "format", "formato inválido; use YYYY-MM-DD.")
     if validator == "minLength":
         return ValidationIssue(path, "too_short", "texto vazio não é permitido.")
     if validator == "maxLength":
@@ -167,19 +166,6 @@ def semantic_issues(data: Any) -> list[ValidationIssue]:
     issues = _walk_numbers(data)
     if not isinstance(data, dict):
         return issues
-
-    value = data.get("date")
-    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-        try:
-            date.fromisoformat(value)
-        except ValueError:
-            issues.append(
-                ValidationIssue(
-                    "$.date",
-                    "invalid_date",
-                    f'data inválida "{value}"; use uma data real no formato YYYY-MM-DD.',
-                )
-            )
 
     has_sections = "sections" in data
     has_content = "content" in data

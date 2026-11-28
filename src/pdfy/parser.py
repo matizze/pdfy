@@ -91,8 +91,6 @@ def _build_document(data: dict[str, Any]) -> Document:
         schema=data["schema"],
         title=data["title"],
         subtitle=data.get("subtitle"),
-        recipient=data.get("recipient"),
-        date=data.get("date"),
         sections=sections,
         content=data.get("content"),
     )

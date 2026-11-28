@@ -18,8 +18,6 @@ def _content_document(content: str) -> dict:
     return {
         "schema": "1",
         "title": "Relatório em Markdown",
-        "recipient": "Equipe",
-        "date": "2026-10-07",
         "content": content,
     }
 

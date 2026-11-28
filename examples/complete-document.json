@@ -2,8 +2,6 @@
   "schema": "1",
   "title": "Um sistema documental simples, consistente e pronto para escalar",
   "subtitle": "Demonstração integral dos componentes do pdfy com conteúdo estruturado e apresentação determinística.",
-  "recipient": "Equipe Matizze",
-  "date": "2026-08-05",
   "sections": [
     {
       "title": "O documento em uma página",

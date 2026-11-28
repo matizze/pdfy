@@ -8,7 +8,7 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph
 
-from pdfy.design.colors import MINT, WHITE
+from pdfy.design.colors import WHITE
 from pdfy.design.dimensions import COVER_MARGIN, PAGE_HEIGHT, PAGE_WIDTH
 from pdfy.design.styles import rounded_box
 from pdfy.design.typography import FONT_BOLD, FONT_REGULAR, FONT_SEMIBOLD
@@ -62,12 +62,6 @@ def draw_cover(context: RenderContext, document) -> None:
     canvas.drawImage(logo, COVER_MARGIN, PAGE_HEIGHT - 83, 102, 29.1, preserveAspectRatio=True, mask="auto")
     context.record("logo", COVER_MARGIN, PAGE_HEIGHT - 83, 102, 29.1, label="Matizze", zone="cover")
 
-    canvas.setFillColor(MINT)
-    canvas.setFont(FONT_SEMIBOLD, 8.4)
-    eyebrow = "DOCUMENTO MATIZZE"
-    canvas.drawString(COVER_MARGIN, 568, eyebrow)
-    context.record("eyebrow", COVER_MARGIN, 566, 455, 12, label=eyebrow, zone="cover")
-
     title = plain_text(_value(document, "title", "Documento Matizze"))
     title_size = 27 if len(title) <= 72 else 23.5
     title_style = ParagraphStyle(
@@ -113,18 +107,6 @@ def draw_cover(context: RenderContext, document) -> None:
             canvas.setFont(FONT_BOLD, 8)
             canvas.drawString(x + 13, 311, value)
             context.record("cover-metric", x, 304, pill_w, 30, component_type="metrics", label=label, zone="cover")
-
-    meta = "  •  ".join(
-        part for part in (
-            plain_text(_value(document, "recipient", "")),
-            plain_text(_value(document, "date", "")),
-        ) if part
-    )
-    if meta:
-        canvas.setFillColor(colors.Color(1, 1, 1, alpha=0.66))
-        canvas.setFont(FONT_REGULAR, 7.3)
-        canvas.drawString(COVER_MARGIN, 276, meta)
-        context.record("cover-meta", COVER_MARGIN, 274, 455, 11, label=meta, zone="cover")
 
     mark = image_asset("logos", "mark-white.png")
     canvas.drawImage(mark, COVER_MARGIN, 58, 30, 30, preserveAspectRatio=True, mask="auto")
