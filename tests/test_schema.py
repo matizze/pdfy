@@ -116,6 +116,25 @@ def test_removed_cover_fields_are_rejected_with_hint(field: str, value: str) -> 
     assert "title e subtitle" in (issue.hint or "")
 
 
+def test_each_unexpected_property_gets_its_own_issue() -> None:
+    data = minimal_document({"type": "text", "content": "Texto", "color": "#000", "font": "Arial"})
+    data.update({"recipient": "Cliente", "date": "2026-08-05"})
+    with pytest.raises(PdfyValidationError) as caught:
+        parse_document(data)
+
+    by_path = {issue.path: issue for issue in caught.value.issues}
+    assert set(by_path) == {
+        "$.recipient",
+        "$.date",
+        "$.sections[0].components[0].color",
+        "$.sections[0].components[0].font",
+    }
+    assert all(issue.code == "unexpected_property" for issue in by_path.values())
+    assert "title e subtitle" in (by_path["$.recipient"].hint or "")
+    assert "title e subtitle" in (by_path["$.date"].hint or "")
+    assert "controlada pelo pdfy" in (by_path["$.sections[0].components[0].font"].hint or "")
+
+
 def test_table_row_must_match_column_count() -> None:
     component = {"type": "table", "columns": ["Item", "Prazo", "Valor"], "rows": [["Serviço", "30 dias"]]}
     with pytest.raises(PdfyValidationError) as caught:
