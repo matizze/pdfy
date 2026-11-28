@@ -6,7 +6,6 @@ Os limites absolutos protegem legibilidade e recursos. Os limites visuais por bl
 |---|---:|
 | Título do documento/seção | 90 caracteres |
 | Subtítulo | 180 caracteres |
-| Destinatário | 120 caracteres |
 | Seções | 20 |
 | Markdown (`content`) | 200.000 caracteres |
 | Componentes por seção | 30 |

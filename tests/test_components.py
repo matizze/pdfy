@@ -33,8 +33,6 @@ def minimal_document(content: str = "Conteúdo com acentuação em português.")
         "schema": "1",
         "title": "Documento determinístico",
         "subtitle": "Composição automática",
-        "recipient": "Equipe Matizze",
-        "date": "2026-08-05",
         "sections": [
             {
                 "title": "Resumo executivo",

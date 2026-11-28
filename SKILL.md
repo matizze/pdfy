@@ -49,8 +49,6 @@ Modo corrido, com Markdown (útil para relatórios longos com cara de documento)
 {
   "schema": "1",
   "title": "Relatório de andamento",
-  "recipient": "Cliente",
-  "date": "2026-10-07",
   "content": "## Contexto\n\nTexto em **Markdown** com listas, tabelas e citações."
 }
 ```

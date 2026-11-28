@@ -74,8 +74,6 @@ class Document:
     schema: str
     title: str
     subtitle: str | None
-    recipient: str | None
-    date: str | None
     sections: tuple[Section, ...]
     content: str | None = None
 
@@ -84,10 +82,8 @@ class Document:
             "schema": self.schema,
             "title": self.title,
         }
-        for key in ("subtitle", "recipient", "date"):
-            value = getattr(self, key)
-            if value is not None:
-                result[key] = value
+        if self.subtitle is not None:
+            result["subtitle"] = self.subtitle
         if self.content is not None:
             result["content"] = self.content
         if self.sections:

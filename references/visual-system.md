@@ -11,7 +11,7 @@ O benchmark principal é `assets/references/approved-example.pdf`. O 5W2H e o Br
 
 ## Composição
 
-- Capa automática full-bleed com gradiente escuro, logo branco, título, subtítulo, destinatário/data e até três métricas extraídas do primeiro componente `metrics`.
+- Capa automática full-bleed com gradiente escuro, logo branco, título, subtítulo e até três métricas extraídas do primeiro componente `metrics`.
 - Miolo branco, logo no topo, título forte, divisor sutil e uma ideia dominante por página.
 - Rodapé com linha fina, seção e página em dois dígitos.
 - Componentes usam formas vetoriais; imagens raster ficam restritas aos ativos oficiais.

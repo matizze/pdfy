@@ -2,8 +2,6 @@
   "schema": "1",
   "title": "Teste editorial de paginação contínua",
   "subtitle": "Conteúdo extenso para comprovar que o pdfy cria continuações sem cortes ou sobreposições.",
-  "recipient": "Equipe de qualidade",
-  "date": "2026-08-05",
   "sections": [
     {
       "title": "Uma seção que precisa ocupar várias páginas",

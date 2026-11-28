@@ -25,7 +25,7 @@ O projeto é distribuído diretamente pelo repositório público da Matizze e n�
 
 ## O que é automático
 
-- A capa é criada a partir de `title`, `subtitle`, `recipient` e `date`.
+- A capa é criada a partir de `title` e `subtitle`.
 - Cada item de `sections` começa em uma página nova.
 - No modo `content`, o Markdown é paginado automaticamente com cabeçalho (logo) e rodapé (paginação) oficiais e sem o rótulo `SEÇÃO`.
 - Componentes longos continuam em páginas adicionais sem reduzir o corpo para um tamanho ilegível.
@@ -337,8 +337,6 @@ Campos da raiz:
 | `schema` | sim | valor fixo `1` |
 | `title` | sim | 90 caracteres |
 | `subtitle` | não | 180 caracteres |
-| `recipient` | não | 120 caracteres |
-| `date` | não | data real em `YYYY-MM-DD` |
 | `sections` | condicional | 1 a 20 seções |
 | `content` | condicional | 200.000 caracteres |
 
